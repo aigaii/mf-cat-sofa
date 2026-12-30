@@ -89,6 +89,10 @@ def main() -> int:
     try:
         with os.fdopen(fd, "wb") as tmp:
             tmp.write(data)
+        # mkstemp creates the temp file as 0600; the grader may run as a
+        # different user, so make the output world-readable before moving
+        # it into place.
+        os.chmod(tmp_name, 0o644)
         os.replace(tmp_name, output)
     except BaseException:
         Path(tmp_name).unlink(missing_ok=True)
